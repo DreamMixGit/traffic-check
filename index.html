@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Join a Traffic Check party</title>
+<!-- Traffic Check's invite links (2026-12-18): .../join/#K7QX-M2P opens Steam on that party (steam://joinlobby),
+     starting the game if it isn't running. The code is the lobby's id in letters (SteamParty.code_of): turned back
+     here. After the # so it never goes to the server. "/demo" or "/playtest" after the code: that build's app. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #14141f; color: #e8e9ee;
+    font: 600 18px/1.4 "Segoe UI", system-ui, sans-serif; }
+  main { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 24px; box-sizing: border-box; }
+  h1 { margin: 0 0 6px; font-size: 40px; font-style: italic; letter-spacing: 1px; text-transform: uppercase;
+    background: linear-gradient(#ffd24a, #f08a12); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .code { font-size: 30px; font-style: italic; letter-spacing: 3px; color: #c9ced6; margin: 4px 0 22px; }
+  a.button { display: inline-block; padding: 12px 28px; border-radius: 6px; background: #f0a21c; color: #14141f;
+    text-decoration: none; font-size: 20px; text-transform: uppercase; font-style: italic; }
+  a.button:hover { background: #ffc24a; }
+  p { max-width: 520px; color: #a9adb9; font-weight: 500; }
+  p a { color: #ffd24a; }
+  .bad h1 { background: none; color: #ff8a6a; }
+</style>
+</head>
+<body>
+<main id="m">
+  <h1 id="t">Joining the party</h1>
+  <div class="code" id="c"></div>
+  <a class="button" id="go" href="#">Open in Steam</a>
+  <p id="note">Steam should open and start Traffic Check, then put you in the party. Nothing happening? Press the
+    button above. You need Steam and Traffic Check: <a id="store" href="https://store.steampowered.com/app/5201440/">get it on Steam</a>.</p>
+</main>
+<script>
+(function () {
+  var CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var HIGH = 0x01860000n;
+  var APPS = { "": 5201440, "demo": 5692190, "playtest": 5793070 };
+  var parts = decodeURIComponent(location.hash.replace(/^#/, "")).split("/");
+  var code = (parts[0] || "").toUpperCase().replace(/[-\s]/g, "");
+  var app = APPS[(parts[1] || "").toLowerCase()];
+  var v = 0n, ok = (code.length === 7 || code.length === 13) && app !== undefined;
+  for (var i = 0; ok && i < code.length; i++) {
+    var k = CHARS.indexOf(code[i]);
+    if (k < 0) ok = false; else v = (v << 5n) | BigInt(k);
+  }
+  if (ok && code.length === 7) v = v | (HIGH << 32n);
+  if (!ok) {
+    document.getElementById("m").className = "bad";
+    document.getElementById("t").textContent = "That isn't a party link";
+    document.getElementById("go").style.display = "none";
+    document.getElementById("note").textContent = "Ask for the link again, or type the party's code in Traffic Check: PARTY, then JOIN WITH CODE.";
+    return;
+  }
+  document.getElementById("c").textContent = code.length === 7 ? code.slice(0, 4) + "-" + code.slice(4) : code;
+  document.getElementById("store").href = "https://store.steampowered.com/app/" + app + "/";
+  var url = "steam://joinlobby/" + app + "/" + v.toString();
+  document.getElementById("go").href = url;
+  location.href = url;
+})();
+</script>
+</body>
+</html>
